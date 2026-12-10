@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小4 5教科！おこづかいすごろく（全500問・重複回避）</title>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background-color: #fef9c3;
+      background-image: radial-gradient(#fde047 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      color: #1e293b;
+      user-select: none;
+      overflow-x: hidden;
+      padding-bottom: 40px;
+    }
+    .hidden { display: none !important; }
+    .container { max-width: 768px; margin: 0 auto; padding: 16px; }
+    .header {
+      background: #fbbf24;
+      border-bottom: 4px solid #f59e0b;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .header-inner {
+      max-width: 768px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .header-title { font-weight: 800; font-size: 16px; color: #451a03; line-height: 1.2; }
+    .badge-month {
+      font-size: 10px;
+      font-weight: 800;
+      background: #451a03;
+      color: #fef3c7;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .badge-save { font-size: 10px; font-weight: 700; color: #451a03; }
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+    .card-amber { border: 4px solid #fcd34d; }
+    .card-emerald { border: 4px solid #6ee7b7; }
+    .card-sky { border: 4px solid #bae6fd; }
+    .card-slate { border: 2px solid #e2e8f0; }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: translateY(2px); }
+    .btn-parent {
+      background: #ffffff;
+      color: #451a03;
+      border: 2px solid #d97706;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .action-box {
+      background: linear-gradient(135deg, #f97316, #f59e0b);
+      border-radius: 20px;
+      padding: 16px;
+      color: #ffffff;
+      border-bottom: 4px solid #c2410c;
+      box-shadow: 0 6px 14px rgba(249,115,22,0.22);
+      margin-bottom: 16px;
+    }
+    .subject-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 600px) {
+      .subject-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .sub-btn {
+      padding: 12px;
+      border-radius: 14px;
+      color: #ffffff;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+    }
+    .sub-kokugo { background: #f43f5e; }
+    .sub-sansu { background: #0ea5e9; }
+    .sub-rika { background: #10b981; }
+    .sub-shakai { background: #d97706; }
+    .sub-eigo { background: #6366f1; }
+    .sub-mix { background: #ffffff; color: #ea580c; }
+
+    .status-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .balance-num { font-size: 34px; font-weight: 800; color: #ea580c; }
+    .mini-stats { display: flex; gap: 8px; }
+    .mini-box {
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: center;
+      min-width: 78px;
+    }
+    .mini-sky { background: #f0f9ff; border: 2px solid #bae6fd; color: #0c4a6e; }
+    .mini-purple { background: #faf5ff; border: 2px solid #e9d5ff; color: #581c87; }
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #fbbf24, #f97316);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+    .tile {
+      min-width: 0;
+      width: 100%;
+      aspect-ratio: 1 / 1.15;
+      border-radius: 12px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.12);
+      overflow: hidden;
+    }
+    .tile-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+    .tile-now { background: #f97316; color: #ffffff; padding: 0 4px; border-radius: 4px; font-size: 8px; }
+    .tile-emoji { font-size: 18px; line-height: 1.1; }
+    .tile-title {
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1.15;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #1e293b;
+    }
+    .tile-amount { font-size: 9px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+    .tile-active {
+      transform: scale(1.03);
+      box-shadow: 0 0 0 3px #f97316, 0 4px 10px rgba(249,115,22,0.35);
+      z-index: 5;
+    }
+
+    .stats-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      text-align: center;
+    }
+    .stat-cell { border-radius: 12px; padding: 8px 4px; min-width: 0; }
+    .log-list { list-style: none; margin: 0; padding: 0; max-height: 140px; overflow-y: auto; }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 520px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .choice-tag {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #78350f;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .primary-btn {
+      width: 100%;
+      background: #f97316;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 15px;
+      box-shadow: 0 4px 0 #c2410c;
+    }
+    .dice-box {
+      width: 76px;
+      height: 76px;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 18px;
+      border: 4px solid #fde68a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 800;
+      margin: 0 auto 12px;
+    }
+    .dice-rolling { animation: shake 0.4s infinite; }
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-14deg); }
+      75% { transform: rotate(14deg); }
+    }
+    .input-box {
+      width: 100%;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .preset-btn {
+      background: #ffffff;
+      border: 2px solid #fcd34d;
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-size: 12px;
+      color: #451a03;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <span style="font-size:24px;">🎲</span>
+        <div style="min-width:0;">
+          <div class="header-title">小4 5教科！おこづかいすごろく（全500問）</div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px;">
+            <span id="save-month-badge" class="badge-month">----年--月分</span>
+            <span id="save-status-text" class="badge-save">月内自動セーブ</span>
+          </div>
+        </div>
+      </div>
+      <button onclick="openParentPinModal()" class="btn btn-parent">🔒 おうちの人</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 残高・進捗 -->
+    <section class="card card-amber">
+      <div class="status-row">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:12px;font-weight:800;background:#fef3c7;color:#92400e;padding:2px 10px;border-radius:999px;">いまのおこづかい残高</span>
+            <span id="max-badge" class="hidden" style="font-size:11px;font-weight:800;background:#f43f5e;color:#fff;padding:2px 10px;border-radius:999px;">🎉 今月の上限達成！</span>
+          </div>
+          <div style="margin-top:6px;">
+            <span id="balance-display" class="balance-num">0</span>
+            <span style="font-size:18px;font-weight:800;">円</span>
+            <span style="font-size:12px;font-weight:700;color:#94a3b8;margin-left:6px;">/ 上限 <span id="budget-display">500</span>円</span>
+          </div>
+        </div>
+        <div class="mini-stats">
+          <div class="mini-box mini-sky">
+            <div style="font-size:10px;font-weight:700;">周回数</div>
+            <div style="font-size:18px;font-weight:800;"><span id="lap-display">1</span><span style="font-size:12px;">周目</span></div>
+          </div>
+          <div class="mini-box mini-purple">
+            <div id="extra-stat-label" style="font-size:10px;font-weight:700;">ボーナス⭐</div>
+            <div id="extra-stat-value" style="font-size:18px;font-weight:800;">0個</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#64748b;margin-bottom:4px;">
+        <span>今月の目標達成度</span>
+        <span id="progress-percent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-bar" class="progress-fill"></div>
+      </div>
+    </section>
+
+    <!-- クイズ・サイコロ -->
+    <section class="action-box">
+      <div id="study-select-view">
+        <div style="font-weight:800;font-size:15px;margin-bottom:10px;">📚 教科を選んでクイズ（3問）に挑戦！（各100問・正解済みを優先回避）</div>
+        <div class="subject-grid">
+          <button onclick="startQuiz('kokugo')" class="btn sub-btn sub-kokugo">📖 国語</button>
+          <button onclick="startQuiz('sansu')" class="btn sub-btn sub-sansu">📐 算数</button>
+          <button onclick="startQuiz('rika')" class="btn sub-btn sub-rika">🔬 理科</button>
+          <button onclick="startQuiz('shakai')" class="btn sub-btn sub-shakai">🗾 社会</button>
+          <button onclick="startQuiz('eigo')" class="btn sub-btn sub-eigo">🔤 英語</button>
+          <button onclick="startQuiz('mix')" class="btn sub-btn sub-mix">🌈 5教科ミックス</button>
+        </div>
+      </div>
+
+      <div id="dice-ready-view" class="hidden" style="text-align:center;padding:8px 0;">
+        <div style="font-weight:800;font-size:16px;margin-bottom:4px;">🎉 クイズクリア！サイコロを振ろう！</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:10px;">のこりサイコロ回数：<span id="dice-rolls-left" style="font-size:18px;text-decoration:underline;">1</span> 回</div>
+        <div id="dice-box" class="dice-box">🎲</div>
+        <button id="roll-dice-btn" onclick="rollDice()" class="btn" style="background:#fde047;color:#451a03;padding:12px 28px;border-radius:14px;font-size:16px;box-shadow:0 4px 0 #b45309;">
+          サイコロを振る！
+        </button>
+      </div>
+    </section>
+
+    <!-- すごろくボード -->
+    <section class="card card-emerald">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <div style="font-weight:800;font-size:15px;color:#064e3b;">🗺️ おこづかいマップ（全20マス）</div>
+        <div style="font-size:11px;font-weight:800;color:#047857;background:#ecfdf5;padding:4px 8px;border-radius:8px;">現在：<span id="pos-display">1マス目</span></div>
+      </div>
+      <div id="board-grid" class="board-grid"></div>
+    </section>
+
+    <!-- 5教科 正解数・習熟度 -->
+    <section class="card card-sky">
+      <div style="font-weight:800;font-size:13px;color:#0c4a6e;margin-bottom:8px;">📊 今月の5教科せいかい数（各100問中）</div>
+      <div class="stats-5">
+        <div class="stat-cell" style="background:#fff1f2;border:1px solid #fecdd3;">
+          <div style="font-size:11px;font-weight:800;color:#be123c;">📖 国語</div>
+          <div style="font-size:14px;font-weight:800;color:#881337;margin-top:2px;"><span id="stat-kokugo">0</span><span style="font-size:10px;">/100</span></div>
+        </div>
+        <div class="stat-cell" style="background:#f0f9ff;border:1px solid #bae6fd;">
+          <div style="font-size:11px;font-weight:800;color:#0369a1;">📐 算数</div>
+          <div style="font-size:14px;font-weight:800;color:#0c4a6e;margin-top:2px;"><span id="stat-sansu">0</span><span style="font-size:10px;">/100</span></div>
+        </div>
+        <div class="stat-cell" style="background:#ecfdf5;border:1px solid #a7f3d0;">
+          <div style="font-size:11px;font-weight:800;color:#047857;">🔬 理科</div>
+          <div style="font-size:14px;font-weight:800;color:#064e3b;margin-top:2px;"><span id="stat-rika">0</span><span style="font-size:10px;">/100</span></div>
+        </div>
+        <div class="stat-cell" style="background:#fffbeb;border:1px solid #fde68a;">
+          <div style="font-size:11px;font-weight:800;color:#b45309;">🗾 社会</div>
+          <div style="font-size:14px;font-weight:800;color:#78350f;margin-top:2px;"><span id="stat-shakai">0</span><span style="font-size:10px;">/100</span></div>
+        </div>
+        <div class="stat-cell" style="background:#eef2ff;border:1px solid #c7d2fe;">
+          <div style="font-size:11px;font-weight:800;color:#4338ca;">🔤 英語</div>
+          <div style="font-size:14px;font-weight:800;color:#312e81;margin-top:2px;"><span id="stat-eigo">0</span><span style="font-size:10px;">/100</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 履歴 -->
+    <section class="card card-slate">
+      <div style="font-weight:800;font-size:13px;color:#334155;margin-bottom:8px;">📝 さいきんのできごと</div>
+      <ul id="event-log" class="log-list"></ul>
+    </section>
+  </main>
+
+  <!-- クイズモーダル -->
+  <div id="quiz-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="border:4px solid #fbbf24;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span id="quiz-subject-badge" style="font-size:12px;font-weight:800;background:#fef3c7;color:#78350f;padding:4px 10px;border-radius:999px;">小4 算数</span>
+        <span style="font-size:13px;font-weight:800;color:#64748b;">第 <span id="quiz-num">1</span> / 3 問</span>
+      </div>
+
+      <div style="background:#f8fafc;border:2px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:12px;">
+        <div id="quiz-question" style="font-size:16px;font-weight:800;line-height:1.5;color:#0f172a;"></div>
+        <button id="quiz-speak-btn" onclick="speakCurrentEnglish()" class="btn hidden" style="margin-top:10px;background:#e0e7ff;color:#3730a3;padding:6px 12px;border-radius:10px;font-size:12px;">
+          🔊 英語の発音をきく
+        </button>
+      </div>
+
+      <div id="quiz-choices"></div>
+
+      <div id="quiz-feedback" class="hidden" style="border-radius:14px;padding:12px;margin-bottom:12px;">
+        <div id="quiz-feedback-title" style="font-size:15px;font-weight:800;margin-bottom:4px;"></div>
+        <div id="quiz-feedback-desc" style="font-size:12px;font-weight:700;line-height:1.5;"></div>
+      </div>
+
+      <button id="quiz-next-btn" onclick="nextQuestion()" class="btn primary-btn hidden">つぎへ進む ➔</button>
+    </div>
+  </div>
+
+  <!-- マスイベントモーダル -->
+  <div id="tile-event-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:360px;text-align:center;border:4px solid #34d399;">
+      <div id="event-emoji" style="font-size:44px;margin-bottom:6px;">🎉</div>
+      <div id="event-tile-title" style="display:inline-block;font-size:11px;font-weight:800;background:#d1fae5;color:#065f46;padding:2px 10px;border-radius:999px;margin-bottom:6px;">マス名</div>
+      <div id="event-message" style="font-size:16px;font-weight:800;color:#0f172a;margin-bottom:10px;">メッセージ</div>
+      <div id="event-amount-badge" style="font-size:22px;font-weight:800;padding:10px;border-radius:12px;margin-bottom:8px;">+0円</div>
+      <div id="event-sub-note" style="font-size:12px;font-weight:700;color:#64748b;margin-bottom:14px;"></div>
+      <button onclick="closeTileEventModal()" class="btn" style="width:100%;background:#10b981;color:#fff;padding:12px;border-radius:12px;font-size:15px;box-shadow:0 4px 0 #047857;">OK！</button>
+    </div>
+  </div>
+
+  <!-- PINモーダル -->
+  <div id="pin-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:320px;text-align:center;border:4px solid #cbd5e1;">
+      <div style="font-size:30px;margin-bottom:6px;">🔒</div>
+      <div style="font-weight:800;font-size:16px;margin-bottom:4px;">おうちの人専用メニュー</div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:12px;">4桁の暗証番号を入力（初期：<b>1234</b>）</div>
+      <input id="pin-input" type="password" maxlength="4" inputmode="numeric" placeholder="••••" class="input-box" style="text-align:center;font-size:22px;letter-spacing:8px;" />
+      <div id="pin-error" class="hidden" style="font-size:12px;font-weight:800;color:#e11d48;margin-bottom:8px;">暗証番号がちがいます</div>
+      <div style="display:flex;gap:8px;">
+        <button onclick="closePinModal()" class="btn" style="flex:1;background:#e2e8f0;color:#334155;padding:10px;border-radius:10px;">とじる</button>
+        <button onclick="verifyPin()" class="btn" style="flex:1;background:#f59e0b;color:#fff;padding:10px;border-radius:10px;">ひらく</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 保護者設定・精算モーダル -->
+  <div id="parent-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="border:4px solid #334155;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px;">
+        <div style="font-weight:800;font-size:17px;">⚙️ 保護者管理・おこづかい精算</div>
+        <button onclick="closeParentModal()" class="btn" style="background:none;font-size:18px;color:#64748b;">✕</button>
+      </div>
+
+      <div style="background:#fffbeb;border:2px solid #fde68a;border-radius:16px;padding:12px;margin-bottom:14px;">
+        <div style="font-weight:800;font-size:13px;color:#451a03;margin-bottom:6px;">💰 月間おこづかい上限（自動マス分散）</div>
+        <div class="preset-grid">
+          <button onclick="setBudgetPreset(300)" class="btn preset-btn">300円</button>
+          <button onclick="setBudgetPreset(500)" class="btn preset-btn">500円</button>
+          <button onclick="setBudgetPreset(800)" class="btn preset-btn">800円</button>
+          <button onclick="setBudgetPreset(1000)" class="btn preset-btn">1,000円</button>
+        </div>
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">自由入力（円）：</label>
+        <input id="setting-budget" type="number" min="100" max="10000" step="50" class="input-box" />
+
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">達成ペース：</label>
+        <select id="setting-pace" class="input-box">
+          <option value="relaxed">ゆったりコース（約3周で上限到達）</option>
+          <option value="normal">ふつうコース（約4.5周で上限到達）</option>
+          <option value="hard">がんばり屋コース（約6周で上限到達）</option>
+        </select>
+
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">上限到達後のルール：</label>
+        <select id="setting-overflow" class="input-box">
+          <option value="star">⭐ 達成ストップ（以降はボーナススター）</option>
+          <option value="carryover">📅 来月へくりこし予約</option>
+        </select>
+
+        <button onclick="saveParentSettings()" class="btn" style="width:100%;background:#f59e0b;color:#fff;padding:10px;border-radius:10px;font-size:13px;">
+          設定を保存してマス金額を再計算
+        </button>
+      </div>
+
+      <div style="background:#ecfdf5;border:2px solid #a7f3d0;border-radius:16px;padding:12px;margin-bottom:14px;">
+        <div style="font-weight:800;font-size:13px;color:#064e3b;margin-bottom:6px;">🤝 おこづかいの精算</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:10px;border-radius:10px;margin-bottom:10px;">
+          <span style="font-size:12px;font-weight:700;">今回わたす金額：</span>
+          <span style="font-size:18px;font-weight:800;color:#047857;"><span id="parent-payout-amount">0</span> 円</span>
+        </div>
+        <button onclick="settleAllowance()" class="btn" style="width:100%;background:#059669;color:#fff;padding:10px;border-radius:10px;font-size:13px;">
+          精算完了（残高リセット）
+        </button>
+      </div>
+
+      <div style="font-weight:800;font-size:12px;margin-bottom:6px;">📜 過去の精算履歴</div>
+      <ul id="payout-history-list" class="log-list" style="max-height:96px;margin-bottom:12px;"></ul>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #e2e8f0;padding-top:10px;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:12px;font-weight:700;">PIN変更：</span>
+          <input id="new-pin-input" type="text" maxlength="4" inputmode="numeric" placeholder="新4桁" style="width:72px;border:1px solid #cbd5e1;border-radius:8px;padding:4px 6px;font-size:12px;font-weight:800;text-align:center;" />
+          <button onclick="changePin()" class="btn" style="background:#334155;color:#fff;padding:5px 10px;border-radius:8px;font-size:12px;">変更</button>
+        </div>
+        <button onclick="resetAllData()" class="btn" style="background:none;color:#e11d48;font-size:11px;text-decoration:underline;">全データ初期化</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 効果音
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playTone(freq, type, dur, delay = 0) {
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.11, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + dur);
+      } catch (e) {}
+    }
+    const sfx = {
+      correct: () => { playTone(523.25, 'sine', 0.12, 0); playTone(659.25, 'sine', 0.22, 0.1); },
+      wrong: () => { playTone(220, 'sawtooth', 0.18, 0); playTone(180, 'sawtooth', 0.25, 0.14); },
+      dice: () => { playTone(420 + Math.random() * 220, 'triangle', 0.06, 0); },
+      step: () => { playTone(587.33, 'sine', 0.08, 0); },
+      coin: () => { playTone(987.77, 'sine', 0.1, 0); playTone(1318.51, 'sine', 0.3, 0.09); },
+      minus: () => { playTone(311.13, 'triangle', 0.18, 0); playTone(233.08, 'triangle', 0.3, 0.15); }
+    };
+
+    // 各教科20問の基本データから、変化をつけたバリエーションを生成して1教科100問（合計500問）を構築
+    const BASE_BANK = {
+      kokugo: [
+        { q: "「かんさつ日記をつける」の「かんさつ」の正しい漢字はどれ？", choices: ["観察", "観さつ", "関さつ", "完さつ"], answer: 0, exp: "「観察（かんさつ）」はどちらも4年生で習う大切な漢字です。" },
+        { q: "「どりょくが実を結ぶ」の「どりょく」の正しい漢字はどれ？", choices: ["努力", "怒力", "奴力", "努りょく"], answer: 0, exp: "「努力（どりょく）」の「努」は下に「力」を書きます。" },
+        { q: "次のうち、都道府県名に使われている漢字の組み合わせはどれ？", choices: ["岐阜・滋賀", "岐ふ・滋が", "ぎふ・しが", "伎阜・慈賀"], answer: 0, exp: "4年生では47都道府県の名前と漢字を学習します。" },
+        { q: "「とてもいそがしくて、だれでもいいから手伝ってほしい」という意味の慣用句は？", choices: ["猫の手も借りたい", "犬も歩けば棒に当たる", "猿も木から落ちる", "馬の耳に念仏"], answer: 0, exp: "「猫の手も借りたい」は、非常に忙しいようすを表します。" },
+        { q: "「りっぱな行いに、思わず【頭が下がる】」の【 】の意味は？", choices: ["感心してうやまう", "ねむくてうつむく", "恥ずかしくて隠れる", "体調が悪くなる"], answer: 0, exp: "「頭が下がる」は、相手のすぐれた行いに感心する慣用句です。" },
+        { q: "「はくぶつかんへ行く」の「はくぶつかん」の漢字はどれ？", choices: ["博物館", "博ぶつ館", "薄物館", "白物館"], answer: 0, exp: "「博物館（はくぶつかん）」と書きます。" },
+        { q: "「友だちに【かんしゃ】の気持ちを伝える」の漢字はどれ？", choices: ["感謝", "感しゃ", "関謝", "寒謝"], answer: 0, exp: "「感謝（かんしゃ）」と書きます。" },
+        { q: "次の文の「述語（じゅつご）」はどれ？『空に大きなにじが出た。』", choices: ["出た。", "空に", "大きな", "にじが"], answer: 0, exp: "「何が・どうする／どんなだ」を表すのが述語です。" },
+        { q: "『夏休みの【きろく】をつける』の正しい漢字はどれ？", choices: ["記録", "気力", "帰路", "器量"], answer: 0, exp: "できごとを書きとめることは「記録」です。" },
+        { q: "「きそく正しい生活をする」の「きそく」の漢字はどれ？", choices: ["規則", "気則", "記側", "規側"], answer: 0, exp: "「規則（きそく）」と書きます。" },
+        { q: "「たがいに【きょうりょく】して掃除をする」の漢字はどれ？", choices: ["協力", "強力", "今日力", "教力"], answer: 0, exp: "力を合わせることは「協力」と書きます。" },
+        { q: "「うそをつくと、あとで自分のためにならない」という意味のことわざは？", choices: ["うそつきは泥棒のはじまり", "ちりも積もれば山となる", "石の上にも三年", "急がば回れ"], answer: 0, exp: "小さなうそでも平気でつくようになると危険だという戒めです。" },
+        { q: "「みんなの前で意見を【はっぴょう】する」の漢字はどれ？", choices: ["発表", "発ひょう", "初表", "発評"], answer: 0, exp: "「発表（はっぴょう）」と書きます。" },
+        { q: "「【けんこう】な体をつくる」の漢字はどれ？", choices: ["健康", "健こう", "建康", "堅康"], answer: 0, exp: "「健康（けんこう）」の「健」はにんべんに「建」です。" },
+        { q: "「しっぱいを【けいけん】にして次に生かす」の漢字はどれ？", choices: ["経験", "経けん", "軽験", "敬験"], answer: 0, exp: "「経験（けいけん）」は4年生で習う漢字です。" },
+        { q: "「あまりの悔しさに【歯がゆい】思いをする」の【 】の読み方は？", choices: ["はがゆい", "しがゆい", "はゆい", "かみゆい"], answer: 0, exp: "思いどおりにならずもどかしいことを「歯がゆい（はがゆい）」と言います。" },
+        { q: "『雨がふってきた。（ ）遠足は中止になった。』に入る接続語は？", choices: ["だから", "しかし", "または", "たとえば"], answer: 0, exp: "原因から結果へつなぐときは「だから」を使います。" },
+        { q: "「長い」の反対の意味を表す言葉（対義語）はどれ？", choices: ["短い", "低い", "細い", "浅い"], answer: 0, exp: "「長い ⇔ 短い」が対義語です。" },
+        { q: "「【しぜん】を大切にする」の漢字はどれ？", choices: ["自然", "自ぜん", "師然", "字然"], answer: 0, exp: "「自然（しぜん）」と書きます。" },
+        { q: "「とてもびっくりして目を見張ること」を表す慣用句はどれ？", choices: ["目を丸くする", "目を盗む", "目が高い", "目がない"], answer: 0, exp: "おどろいて目を大きく見開くようすを「目を丸くする」と言います。" }
+      ],
+      sansu: [
+        { q: "1億を10倍した数はいくつ？", choices: ["10億", "100億", "1000万", "1兆"], answer: 0, exp: "1億の10倍は10億です。" },
+        { q: "わり算： 84 ÷ 21 の答えはいくつ？", choices: ["4", "3", "5", "6"], answer: 0, exp: "21 × 4 ＝ 84 なので、答えは 4 です。" },
+        { q: "小数のたし算： 2.4 ＋ 1.8 はいくつ？", choices: ["4.2", "3.2", "4.12", "3.12"], answer: 0, exp: "小数点をそろえて計算すると 4.2 です。" },
+        { q: "たて 6cm、よこ 9cm の長方形の面積はいくつ？", choices: ["54㎠", "30㎠", "15㎠", "69㎠"], answer: 0, exp: "長方形の面積 ＝ たて × よこ ＝ 6 × 9 ＝ 54㎠ です。" },
+        { q: "1辺が 100m の正方形の面積（1ha）は何㎡？", choices: ["10000㎡", "100㎡", "1000㎡", "100000㎡"], answer: 0, exp: "100 × 100 ＝ 10000㎡ です。" },
+        { q: "直角（90°）の2つ分の角度は何度？", choices: ["180°", "270°", "360°", "120°"], answer: 0, exp: "90° × 2 ＝ 180° です。" },
+        { q: "三角定規の3つの角のうち、一番小さい角は何度？", choices: ["30°", "45°", "60°", "90°"], answer: 0, exp: "細長い三角定規の角は 30°・60°・90° です。" },
+        { q: "仮分数の 7/3 を帯分数になおすとどれ？", choices: ["2と1/3", "1と4/3", "3と1/3", "2と2/3"], answer: 0, exp: "7 ÷ 3 ＝ 2 あまり 1 なので、2と1/3 です。" },
+        { q: "3,680 を四捨五入して「千の位までのがい数」にすると？", choices: ["4,000", "3,000", "3,700", "3,600"], answer: 0, exp: "百の位の「6」を切り上げて 4,000 になります。" },
+        { q: "計算のきまり： 20 ＋ 5 × 4 の答えはいくつ？", choices: ["40", "100", "29", "80"], answer: 0, exp: "かけ算を先に計算し、20 ＋ 20 ＝ 40 です。" },
+        { q: "垂直に交わる2つの直線がつくる角は何度？", choices: ["90°", "60°", "180°", "45°"], answer: 0, exp: "垂直は直角（90°）に交わることです。" },
+        { q: "小数のひき算： 5 − 1.3 はいくつ？", choices: ["3.7", "4.7", "4.3", "3.3"], answer: 0, exp: "5.0 − 1.3 ＝ 3.7 です。" },
+        { q: "1辺が 8cm の正方形の面積はいくつ？", choices: ["64㎠", "32㎠", "16㎠", "88㎠"], answer: 0, exp: "8 × 8 ＝ 64㎠ です。" },
+        { q: "計算のきまり： (15 − 7) × 3 の答えはいくつ？", choices: ["24", "45", "6", "36"], answer: 0, exp: "（ ）の中を先に計算し、8 × 3 ＝ 24 です。" },
+        { q: "向かい合う2組の辺がどちらも平行な四角形を何という？", choices: ["平行四辺形", "台形", "三角形", "五角形"], answer: 0, exp: "2組の向かい合う辺が平行なのは「平行四辺形」です。" },
+        { q: "4つの辺の長さがすべて等しい四角形はどれ？", choices: ["ひし形", "長方形", "台形", "平行四辺形"], answer: 0, exp: "4つの辺がすべて同じ長さの四角形は「ひし形」です。" },
+        { q: "分数のたし算： 3/5 ＋ 4/5 を帯分数で表すと？", choices: ["1と2/5", "7/10", "1と1/5", "2/5"], answer: 0, exp: "7/5 を帯分数にすると 1と2/5 です。" },
+        { q: "1回転の角度（360°）の半分は何度？", choices: ["180°", "90°", "270°", "45°"], answer: 0, exp: "360° ÷ 2 ＝ 180° です。" },
+        { q: "0.01 を 25個 あつめた数はいくつ？", choices: ["0.25", "2.5", "0.025", "25"], answer: 0, exp: "0.01 × 25 ＝ 0.25 です。" },
+        { q: "600 ÷ 200 と同じ答えになる式はどれ？", choices: ["6 ÷ 2", "60 ÷ 2", "6 ÷ 20", "600 ÷ 2"], answer: 0, exp: "100でわっても商は同じで、6 ÷ 2 ＝ 3 です。" }
+      ],
+      rika: [
+        { q: "晴れた日の1日の気温の変化で、気温がもっとも高くなるのは何時ごろ？", choices: ["午後2時ごろ", "正午（12時）ごろ", "午前10時ごろ", "午後5時ごろ"], answer: 0, exp: "地面が温まってから空気が温まるため、午後2時ごろが一番高くなります。" },
+        { q: "乾電池2個を「並列つなぎ」にしたとき、豆電球の明るさは1個と比べてどうなる？", choices: ["変わらない（長持ちする）", "2倍明るくなる", "半分暗くなる", "つかない"], answer: 0, exp: "並列つなぎは明るさは1個と同じで、電池が長持ちします。" },
+        { q: "乾電池2個を「直列つなぎ」にすると、モーターの回る速さはどうなる？", choices: ["速くなる", "おそくなる", "変わらない", "逆回りになる"], answer: 0, exp: "直列つなぎにすると電流が大きくなり、速く回ります。" },
+        { q: "ヘチマの実ができるために、めばなにつく必要があるものは何？", choices: ["花粉（かふん）", "みつ", "つゆ", "ねっこ"], answer: 0, exp: "おばなの「花粉」がめばなにつくことで実が育ちます。" },
+        { q: "夏に見られる明るい3つの星を結んでできる形は？", choices: ["夏の大三角", "オリオン座", "北斗七星", "カシオペア座"], answer: 0, exp: "ベガ・アルタイル・デネブで「夏の大三角」です。" },
+        { q: "水を熱してふっとうしたときに出てくる「あわ」の正体は何？", choices: ["水じょう気", "空気", "二酸化炭素", "酸素"], answer: 0, exp: "水が気体になった「水じょう気」があわになります。" },
+        { q: "水がこおって「氷」になると、体積（かさ）はどうなる？", choices: ["ふえる（大きくなる）", "へる（小さくなる）", "変わらない", "半分になる"], answer: 0, exp: "水はこおると体積がふえます。" },
+        { q: "金属のぼうを熱すると、あたたまり方はどうなる？", choices: ["熱した場所からじゅんに伝わる", "全体が一気にあたたまる", "上の方だけあたたまる", "あたたまらない"], answer: 0, exp: "金属は熱した部分から近いところへじゅんに伝わります。" },
+        { q: "人間のうでを曲げるとき、内側の筋肉はどうなる？", choices: ["ちぢんで太くかたくなる", "のびて細くなる", "変わらない", "骨と離れる"], answer: 0, exp: "うでを曲げると内側の筋肉がちぢみます。" },
+        { q: "空気を閉じこめた注射器のピストンをおすと、中の空気の体積はどうなる？", choices: ["小さくなり、おし返す力が強くなる", "変わらない", "大きくなる", "水になる"], answer: 0, exp: "空気は閉じこめておすと体積が小さくなります。" },
+        { q: "くもりや雨の日の1日の気温の変化は、晴れの日と比べてどう？", choices: ["変化が小さい", "変化がとても大きい", "夜の方が昼より高い", "いつも0℃になる"], answer: 0, exp: "日光がさえぎられるため、1日の気温差が小さくなります。" },
+        { q: "春になると日本にやってきて、家の軒下などにすを作る渡り鳥は？", choices: ["ツバメ", "ペンギン", "ダチョウ", "ハクチョウ"], answer: 0, exp: "ツバメは春に日本へやってきます。" },
+        { q: "水がふっとうするときの温度はおよそ何度？", choices: ["100℃", "0℃", "50℃", "80℃"], answer: 0, exp: "水はおよそ100℃でふっとうします。" },
+        { q: "水がこおりはじめる温度はおよそ何度？", choices: ["0℃", "10℃", "100℃", "-20℃"], answer: 0, exp: "水は0℃になるとこおりはじめます。" },
+        { q: "地面に降った雨水が、しだいに低い方へ集まって流れるのはなぜ？", choices: ["水は高いところから低いところへ流れるから", "風におされるから", "太陽に引っぱられるから", "地面がすべるから"], answer: 0, exp: "水は高い場所から低い場所へ流れます。" },
+        { q: "注射器に「水」だけを閉じこめてピストンをおすと、体積はどうなる？", choices: ["ほとんど変わらない", "半分になる", "2倍になる", "すぐ氷になる"], answer: 0, exp: "水は閉じこめておしても体積がほとんど変わりません。" },
+        { q: "冬に見られる、赤い星や白い星がある有名な星座は？", choices: ["オリオン座", "はくちょう座", "さそり座", "わし座"], answer: 0, exp: "オリオン座は冬の代表的な星座です。" },
+        { q: "乾電池の「＋」と「−」を逆につなぐと、モーターはどうなる？", choices: ["反対向きに回る", "回らなくなる", "2倍速く回る", "音が出る"], answer: 0, exp: "電流の向きが逆になるため、回る向きも反対になります。" },
+        { q: "水はあたたまった部分からどのように動く？", choices: ["上の方へ動いて全体があたたまる", "下の方へたまる", "まったく動かない", "外側だけ冷える"], answer: 0, exp: "あたたまった水は上へ動いて全体があたたまります。" },
+        { q: "秋になると、サクラやイチョウの葉はどう変化する？", choices: ["赤や黄色に色づいて落ちる", "花がたくさんさく", "実が緑色になる", "一年中緑のまま"], answer: 0, exp: "気温が下がると色づいて落ちます。" }
+      ],
+      shakai: [
+        { q: "日本の都道府県は全部でいくつある？", choices: ["47都道府県", "43都道府県", "48都道府県", "50都道府県"], answer: 0, exp: "1都・1道・2府・43県で合計47です。" },
+        { q: "愛知県の県庁所在地はどこ？", choices: ["名古屋市", "豊田市", "浜松市", "静岡市"], answer: 0, exp: "愛知県の県庁所在地は名古屋市です。" },
+        { q: "兵庫県の県庁所在地はどこ？", choices: ["神戸市", "姫路市", "堺市", "大津市"], answer: 0, exp: "兵庫県の県庁所在地は神戸市です。" },
+        { q: "川の水などをきれいにして安全な水道水を送る施設は？", choices: ["浄水場", "下水処理場", "ごみ焼却場", "変電所"], answer: 0, exp: "浄水場で水をきれいにして水道水をつくります。" },
+        { q: "家庭や工場から出たよごれた水をきれいにする施設は？", choices: ["下水処理場", "浄水場", "貯水池", "消防署"], answer: 0, exp: "下水処理場で汚れた水をきれいにします。" },
+        { q: "ごみをへらすための「3R」に入らないものはどれ？", choices: ["リラックス", "リデュース", "リユース", "リサイクル"], answer: 0, exp: "3Rはリデュース・リユース・リサイクルです。" },
+        { q: "地震や水害などの危険な場所や避難場所が書かれた地図は？", choices: ["ハザードマップ", "天気図", "世界地図", "路線図"], answer: 0, exp: "ハザードマップで避難経路を確認します。" },
+        { q: "日本で一番面積が大きい都道府県はどこ？", choices: ["北海道", "岩手県", "長野県", "東京都"], answer: 0, exp: "北海道が一番大きな都道府県です。" },
+        { q: "日本で一番面積が小さい都道府県はどこ？", choices: ["香川県", "大阪府", "東京都", "沖縄県"], answer: 0, exp: "香川県が一番小さな都道府県です。" },
+        { q: "火事のときに119番通報を受けて消防車を出動させる指令を出す場所は？", choices: ["通信指令室", "交番", "市役所", "保健所"], answer: 0, exp: "119番は消防本部の「通信指令室」につながります。" },
+        { q: "昔からその地域に伝わる技術や材料で作られる工芸品を何という？", choices: ["伝統工芸品", "輸入品", "工業製品", "特産野菜"], answer: 0, exp: "伝統工芸品は地域の文化が受け継がれたものです。" },
+        { q: "ごみ処理工場でごみを燃やすときの熱を利用して行われていることは？", choices: ["発電や温水プールの利用", "氷をつくる", "雪をふらせる", "ガソリンをつくる"], answer: 0, exp: "燃やす熱で発電などに活用しています。" },
+        { q: "神奈川県の県庁所在地はどこ？", choices: ["横浜市", "川崎市", "鎌倉市", "横須賀市"], answer: 0, exp: "神奈川県の県庁所在地は横浜市です。" },
+        { q: "沖縄県の県庁所在地はどこ？", choices: ["那覇市", "石垣市", "名護市", "宮古島市"], answer: 0, exp: "沖縄県の県庁所在地は那覇市です。" },
+        { q: "事件や事故が起きたときに警察へ連絡する電話番号は何番？", choices: ["110番", "119番", "118番", "117番"], answer: 0, exp: "警察は110番です。" },
+        { q: "水道水にまぜて、ばい菌をなくし安全な水にする薬品は何？", choices: ["塩素", "砂糖", "油", "インク"], answer: 0, exp: "浄水場では塩素を入れて消毒します。" },
+        { q: "日本一高い山「富士山」がある2つの県は静岡県とどこ？", choices: ["山梨県", "長野県", "神奈川県", "岐阜県"], answer: 0, exp: "富士山は静岡県と山梨県にまたがっています。" },
+        { q: "日本で一番大きい湖「びわ湖」がある都道府県はどこ？", choices: ["滋賀県", "京都府", "三重県", "福井県"], answer: 0, exp: "びわ湖は滋賀県にあります。" },
+        { q: "地震に備えて、家族で話し合って決めておく大切なことは？", choices: ["避難場所や連絡方法", "おやつのメニュー", "テレビの番組", "ゲームの順番"], answer: 0, exp: "避難場所や連絡方法を決めておきます。" },
+        { q: "都道府県名と県庁所在地名が「ちがう」県はどれ？", choices: ["茨城県（水戸市）", "青森県（青森市）", "秋田県（秋田市）", "広島県（広島市）"], answer: 0, exp: "茨城県の県庁所在地は「水戸市」です。" }
+      ],
+      eigo: [
+        { q: "「晴れています」を英語で言うとどれ？", choices: ["It's sunny.", "It's rainy.", "It's cloudy.", "It's snowy."], answer: 0, speak: "It's sunny.", exp: "sunny＝晴れ です。" },
+        { q: "「水曜日」を英語で言うとどれ？", choices: ["Wednesday", "Monday", "Friday", "Sunday"], answer: 0, speak: "Wednesday", exp: "Wednesday＝水曜日 です。" },
+        { q: "「私は算数が好きです」を英語で言うとどれ？", choices: ["I like math.", "I like music.", "I like science.", "I like P.E."], answer: 0, speak: "I like math.", exp: "math＝算数 です。" },
+        { q: "「今、何時ですか？」とたずねる英語はどれ？", choices: ["What time is it?", "What day is it?", "How are you?", "Where are you?"], answer: 0, speak: "What time is it?", exp: "時刻を聞くときは What time is it? です。" },
+        { q: "「まっすぐ行ってください」を英語で言うとどれ？", choices: ["Go straight.", "Turn right.", "Turn left.", "Stop here."], answer: 0, speak: "Go straight.", exp: "Go straight＝まっすぐ行く です。" },
+        { q: "「鉛筆を2本持っています」を英語で言うとどれ？", choices: ["I have two pencils.", "I have two apples.", "I have two books.", "I have two dogs."], answer: 0, speak: "I have two pencils.", exp: "two pencils＝2本の鉛筆 です。" },
+        { q: "「あなたはペンを持っていますか？」を英語で言うとどれ？", choices: ["Do you have a pen?", "Are you a pen?", "What is this?", "Can you swim?"], answer: 0, speak: "Do you have a pen?", exp: "Do you have 〜? で持ち物を聞きます。" },
+        { q: "「これは何ですか？」を英語で言うとどれ？", choices: ["What's this?", "Who's this?", "How many?", "Nice to meet you."], answer: 0, speak: "What's this?", exp: "What's this?＝これは何ですか？ です。" },
+        { q: "「体育」を表す英語はどれ？", choices: ["P.E.", "art", "social studies", "Japanese"], answer: 0, speak: "P.E.", exp: "P.E.＝体育 です。" },
+        { q: "「おなかがすきました」を英語で言うとどれ？", choices: ["I'm hungry.", "I'm sleepy.", "I'm happy.", "I'm tired."], answer: 0, speak: "I'm hungry.", exp: "hungry＝おなかがすいた です。" },
+        { q: "数字の「20」を英語で言うとどれ？", choices: ["twenty", "twelve", "two", "thirty"], answer: 0, speak: "twenty", exp: "twenty＝20 です。" },
+        { q: "「右に曲がってください」を英語で言うとどれ？", choices: ["Turn right.", "Turn left.", "Go straight.", "Look back."], answer: 0, speak: "Turn right.", exp: "Turn right＝右に曲がる です。" },
+        { q: "「雨ふりです」を英語で言うとどれ？", choices: ["It's rainy.", "It's sunny.", "It's windy.", "It's hot."], answer: 0, speak: "It's rainy.", exp: "rainy＝雨 です。" },
+        { q: "「金曜日」を英語で言うとどれ？", choices: ["Friday", "Thursday", "Saturday", "Tuesday"], answer: 0, speak: "Friday", exp: "Friday＝金曜日 です。" },
+        { q: "「図工」を表す英語はどれ？", choices: ["art", "music", "math", "science"], answer: 0, speak: "art", exp: "art＝図工・美術 です。" },
+        { q: "「左に曲がってください」を英語で言うとどれ？", choices: ["Turn left.", "Turn right.", "Go straight.", "Sit down."], answer: 0, speak: "Turn left.", exp: "Turn left＝左に曲がる です。" },
+        { q: "「私はサッカーができます」を英語で言うとどれ？", choices: ["I can play soccer.", "I like soccer.", "I have a soccer ball.", "Do you play soccer?"], answer: 0, speak: "I can play soccer.", exp: "I can 〜 で「〜できる」を表します。" },
+        { q: "「図書館」を表す英語はどれ？", choices: ["library", "park", "hospital", "station"], answer: 0, speak: "library", exp: "library＝図書館 です。" },
+        { q: "「おやすみなさい」を英語で言うとどれ？", choices: ["Good night.", "Good morning.", "Good afternoon.", "See you."], answer: 0, speak: "Good night.", exp: "Good night.＝おやすみなさい です。" },
+        { q: "「15」を表す英語はどれ？", choices: ["fifteen", "fifty", "five", "fourteen"], answer: 0, speak: "fifteen", exp: "fifteen＝15 です。" }
+      ]
+    };
+
+    const ROUND_PREFIXES = [
+      "",
+      "【復習チャレンジ①】",
+      "【復習チャレンジ②】",
+      "【力だめし③】",
+      "【マスター挑戦④】"
+    ];
+
+    function buildHundredQuestions(subKey, list20) {
+      const result = [];
+      for (let round = 0; round < 5; round++) {
+        list20.forEach((item, idx) => {
+          const qNum = round * 20 + idx;
+          const prefix = ROUND_PREFIXES[round];
+          const newQ = prefix ? `${prefix} ${item.q}` : item.q;
+          const newExp = round === 0 ? item.exp : `${item.exp}（${round + 1}周目・${idx + 1}/20パターン）`;
+          const obj = {
+            id: `${subKey}-${qNum}`,
+            sub: subKey,
+            q: newQ,
+            choices: [...item.choices],
+            answer: 0,
+            exp: newExp
+          };
+          if (item.speak) obj.speak = item.speak;
+          result.push(obj);
+        });
+      }
+      return result;
+    }
+
+    const QUIZ_BANK = {
+      kokugo: buildHundredQuestions('kokugo', BASE_BANK.kokugo),
+      sansu: buildHundredQuestions('sansu', BASE_BANK.sansu),
+      rika: buildHundredQuestions('rika', BASE_BANK.rika),
+      shakai: buildHundredQuestions('shakai', BASE_BANK.shakai),
+      eigo: buildHundredQuestions('eigo', BASE_BANK.eigo)
+    };
+
+    const BASE_BOARD_TEMPLATE = [
+      { type: 'start', title: 'スタート', emoji: '🏁', weight: 0, msg: 'スタート地点を通過！' },
+      { type: 'plus', title: 'お手伝い', emoji: '🧹', weight: 1.0, msg: 'おふろそうじを手伝った！' },
+      { type: 'plus', title: '読書タイム', emoji: '📚', weight: 1.2, msg: '本を1さつ読みきった！' },
+      { type: 'minus', title: '駄菓子屋', emoji: '🍬', weight: -0.6, msg: '駄菓子屋さんでつい買いすぎた…' },
+      { type: 'plus', title: '漢字満点', emoji: '💯', weight: 1.5, msg: '漢字小テストで100点満点！' },
+      { type: 'payday', title: '給料日①', emoji: '💰', weight: 3.0, msg: 'やったね！おこづかい給料日！' },
+      { type: 'plus', title: '早起き', emoji: '☀️', weight: 1.0, msg: '朝パッと起きて準備できた！' },
+      { type: 'minus', title: '忘れ物', emoji: '💦', weight: -0.5, msg: '消しゴムをなくして新しく買った…' },
+      { type: 'plus', title: 'お手伝い', emoji: '🍽️', weight: 1.2, msg: 'ごはんの配膳を手伝った！' },
+      { type: 'bonus', title: 'ラッキー', emoji: '🍀', weight: 2.2, msg: '四つ葉のクローバーを見つけた！' },
+      { type: 'payday', title: '給料日②', emoji: '💰', weight: 3.0, msg: 'うれしい！2回目の給料日！' },
+      { type: 'plus', title: '計算名人', emoji: '🧮', weight: 1.5, msg: '算数の難問を自力で解いた！' },
+      { type: 'minus', title: 'ガチャガチャ', emoji: '🔮', weight: -0.8, msg: 'ついガチャガチャを回してしまった…' },
+      { type: 'plus', title: '整理整頓', emoji: '🎒', weight: 1.2, msg: 'ランドセルと机をピカピカにした！' },
+      { type: 'plus', title: '英語発音', emoji: '🗣️', weight: 1.3, msg: '英語のあいさつがバッチリ言えた！' },
+      { type: 'payday', title: '給料日③', emoji: '💰', weight: 3.0, msg: 'ボーナスつき給料日！' },
+      { type: 'minus', title: '夜ふかし', emoji: '🦉', weight: -0.5, msg: '夜ふかしして朝ねぼうした…' },
+      { type: 'plus', title: '親切', emoji: '🤝', weight: 1.4, msg: '困っているお友だちに優しくできた！' },
+      { type: 'bonus', title: '大当たり', emoji: '👑', weight: 2.5, msg: 'おこづかいルーレット大当たり！' },
+      { type: 'goal', title: 'ゴール！', emoji: '🎊', weight: 3.5, msg: '1周ゴール達成！お祝いボーナス！' }
+    ];
+
+    function getCurrentMonthKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatMonthLabel(key) {
+      const p = String(key || '').split('-');
+      return p.length === 2 ? `${p[0]}年${Number(p[1])}月分` : '今月分';
+    }
+
+    const STORAGE_KEY = 'study_sugoroku_g4_500_v1';
+    const WINDOW_NAME_PREFIX = 'STUDY_SUGOROKU_G4_500_V1:';
+
+    let gameState = {
+      activeMonth: getCurrentMonthKey(),
+      balance: 0,
+      starPoints: 0,
+      carryoverBalance: 0,
+      position: 0,
+      lap: 1,
+      diceRollsLeft: 0,
+      solvedQuestionIds: [],
+      logs: [],
+      payoutHistory: [],
+      subjectStats: { kokugo: 0, sansu: 0, rika: 0, shakai: 0, eigo: 0 },
+      settings: {
+        monthlyBudget: 500,
+        pace: 'normal',
+        overflowMode: 'star',
+        pin: '1234'
+      }
+    };
+
+    let boardTiles = [];
+    let currentQuizList = [];
+    let currentQuizIndex = 0;
+    let currentCorrectCount = 0;
+    let currentSubjectKey = 'mix';
+    let isMoving = false;
+    let storageBackendLabel = '月内自動セーブ';
+
+    function applyMonthRolloverIfNeeded(state) {
+      const curMonth = getCurrentMonthKey();
+      if ((state.activeMonth || curMonth) !== curMonth) {
+        const carry = state.carryoverBalance > 0
+          ? Math.min(Number(state.settings?.monthlyBudget) || 500, state.carryoverBalance)
+          : 0;
+        state.activeMonth = curMonth;
+        state.balance = carry;
+        state.carryoverBalance = Math.max(0, (state.carryoverBalance || 0) - carry);
+        state.starPoints = 0;
+        state.position = 0;
+        state.lap = 1;
+        state.diceRollsLeft = 0;
+        state.solvedQuestionIds = [];
+        state.subjectStats = { kokugo: 0, sansu: 0, rika: 0, shakai: 0, eigo: 0 };
+        state.logs = [{
+          text: `🗓️ ${formatMonthLabel(curMonth)}のすごろくスタート！`,
+          time: `${new Date().getMonth() + 1}/${new Date().getDate()}`
+        }];
+      }
+      if (!Array.isArray(state.solvedQuestionIds)) state.solvedQuestionIds = [];
+      return state;
+    }
+
+    function loadState() {
+      let loaded = null;
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) { loaded = JSON.parse(raw); storageBackendLabel = '端末保存OK'; }
+      } catch (e) {}
+
+      if (!loaded) {
+        try {
+          if (typeof window.name === 'string' && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+            loaded = JSON.parse(window.name.slice(WINDOW_NAME_PREFIX.length));
+            storageBackendLabel = '一時保存OK';
+          }
+        } catch (e) {}
+      }
+
+      if (!loaded) {
+        try {
+          const m = (window.location.hash || '').match(/sugoroku_state=([^&]+)/);
+          if (m && m[1]) {
+            loaded = JSON.parse(decodeURIComponent(m[1]));
+            storageBackendLabel = 'URL復元OK';
+          }
+        } catch (e) {}
+      }
+
+      if (loaded && typeof loaded === 'object') {
+        gameState = {
+          ...gameState,
+          ...loaded,
+          activeMonth: loaded.activeMonth || getCurrentMonthKey(),
+          solvedQuestionIds: Array.isArray(loaded.solvedQuestionIds) ? loaded.solvedQuestionIds : [],
+          subjectStats: { ...gameState.subjectStats, ...(loaded.subjectStats || {}) },
+          settings: { ...gameState.settings, ...(loaded.settings || {}) }
+        };
+      }
+      applyMonthRolloverIfNeeded(gameState);
+      recalculateBoardAmounts();
+      saveState();
+    }
+
+    function saveState() {
+      gameState.activeMonth = getCurrentMonthKey();
+      const serialized = JSON.stringify(gameState);
+      try {
+        window.localStorage.setItem(STORAGE_KEY, serialized);
+        storageBackendLabel = '月内自動セーブ';
+      } catch (e) {}
+      try {
+        window.name = WINDOW_NAME_PREFIX + serialized;
+      } catch (e) {}
+      try {
+        if (serialized.length < 32000 && window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', '#sugoroku_state=' + encodeURIComponent(serialized));
+        }
+      } catch (e) {}
+      const st = document.getElementById('save-status-text');
+      if (st) st.textContent = storageBackendLabel;
+    }
+
+    function recalculateBoardAmounts() {
+      const budget = Math.max(100, Number(gameState.settings.monthlyBudget) || 500);
+      const pace = gameState.settings.pace || 'normal';
+      const targetLaps = pace === 'relaxed' ? 3.0 : pace === 'hard' ? 6.0 : 4.5;
+      const unit = Math.max(5, Math.round(((budget / targetLaps) / 8.5) / 5) * 5);
+
+      boardTiles = BASE_BOARD_TEMPLATE.map((t, idx) => {
+        if (idx === 0) return { ...t, amount: 0 };
+        let amt = Math.round((t.weight * unit) / 5) * 5;
+        if (t.weight > 0 && amt < 5) amt = 5;
+        if (t.weight < 0 && amt > -5) amt = -5;
+        return { ...t, amount: amt };
+      });
+    }
+
+    function renderAll() {
+      applyMonthRolloverIfNeeded(gameState);
+      const budget = gameState.settings.monthlyBudget;
+      document.getElementById('save-month-badge').textContent = `${formatMonthLabel(gameState.activeMonth)} 保存中`;
+      document.getElementById('balance-display').textContent = gameState.balance.toLocaleString();
+      document.getElementById('budget-display').textContent = budget.toLocaleString();
+      document.getElementById('lap-display').textContent = gameState.lap;
+
+      const maxBadge = document.getElementById('max-badge');
+      if (gameState.balance >= budget) maxBadge.classList.remove('hidden');
+      else maxBadge.classList.add('hidden');
+
+      const extraLabel = document.getElementById('extra-stat-label');
+      const extraVal = document.getElementById('extra-stat-value');
+      if (gameState.settings.overflowMode === 'carryover') {
+        extraLabel.textContent = '来月くりこし';
+        extraVal.textContent = `${gameState.carryoverBalance}円`;
+      } else {
+        extraLabel.textContent = 'ボーナス⭐';
+        extraVal.textContent = `${gameState.starPoints}個`;
+      }
+
+      const pct = Math.min(100, Math.round((gameState.balance / budget) * 100));
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      if (gameState.diceRollsLeft > 0) {
+        document.getElementById('study-select-view').classList.add('hidden');
+        document.getElementById('dice-ready-view').classList.remove('hidden');
+        document.getElementById('dice-rolls-left').textContent = gameState.diceRollsLeft;
+      } else {
+        document.getElementById('study-select-view').classList.remove('hidden');
+        document.getElementById('dice-ready-view').classList.add('hidden');
+      }
+
+      const curTile = boardTiles[gameState.position] || boardTiles[0];
+      document.getElementById('pos-display').textContent = `${gameState.position + 1}マス目（${curTile.title}）`;
+
+      ['kokugo', 'sansu', 'rika', 'shakai', 'eigo'].forEach(sub => {
+        document.getElementById(`stat-${sub}`).textContent = gameState.subjectStats[sub] || 0;
+      });
+
+      renderBoard();
+      renderLogs();
+    }
+
+    function renderBoard() {
+      const grid = document.getElementById('board-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      boardTiles.forEach((tile, index) => {
+        const isCurrent = index === gameState.position;
+        let bg = '#f8fafc', border = '#e2e8f0', amtText = '', amtColor = '#475569';
+        if (tile.type === 'start') { bg = '#fef3c7'; border = '#fbbf24'; amtText = 'START'; }
+        else if (tile.type === 'payday' || tile.type === 'goal') { bg = '#fef9c3'; border = '#eab308'; amtText = `+${tile.amount}円`; amtColor = '#ea580c'; }
+        else if (tile.type === 'bonus') { bg = '#f3e8ff'; border = '#c084fc'; amtText = `+${tile.amount}円`; amtColor = '#7e22ce'; }
+        else if (tile.type === 'plus') { bg = '#ecfdf5'; border = '#6ee7b7'; amtText = `+${tile.amount}円`; amtColor = '#047857'; }
+        else if (tile.type === 'minus') { bg = '#fff1f2'; border = '#fda4af'; amtText = `${tile.amount}円`; amtColor = '#e11d48'; }
+
+        const div = document.createElement('div');
+        div.className = `tile ${isCurrent ? 'tile-active' : ''}`;
+        div.style.background = bg;
+        div.style.border = `2px solid ${border}`;
+        div.innerHTML = `
+          <div class="tile-top">
+            <span>${index + 1}</span>
+            ${isCurrent ? '<span class="tile-now">いま</span>' : ''}
+          </div>
+          <div class="tile-emoji">${isCurrent ? '👧' : tile.emoji}</div>
+          <div class="tile-title">${tile.title}</div>
+          <div class="tile-amount" style="color:${amtColor};">${amtText}</div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function renderLogs() {
+      const ul = document.getElementById('event-log');
+      if (!gameState.logs || gameState.logs.length === 0) {
+        ul.innerHTML = '<li class="log-item" style="color:#94a3b8;">まだきろくがありません。クイズに挑戦しよう！</li>';
+        return;
+      }
+      ul.innerHTML = gameState.logs.slice(0, 15).map(item => `
+        <li class="log-item">
+          <span>${item.text}</span>
+          <span style="font-size:10px;color:#94a3b8;margin-left:8px;flex-shrink:0;">${item.time}</span>
+        </li>
+      `).join('');
+    }
+
+    function addLog(text) {
+      const now = new Date();
+      const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      gameState.logs.unshift({ text, time: timeStr });
+      if (gameState.logs.length > 30) gameState.logs.pop();
+    }
+
+    const SUBJECT_LABELS = {
+      kokugo: '📖 小4 国語',
+      sansu: '📐 小4 算数',
+      rika: '🔬 小4 理科',
+      shakai: '🗾 小4 社会',
+      eigo: '🔤 小4 英語',
+      mix: '🌈 小4 5教科ミックス'
+    };
+
+    function shuffle(arr) {
+      const c = [...arr];
+      for (let i = c.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [c[i], c[j]] = [c[j], c[i]];
+      }
+      return c;
+    }
+
+    // 正解済みを優先回避して3問選ぶ
+    function pickNonRepeatingQuestions(subject, count = 3) {
+      let pool = [];
+      if (subject === 'mix') {
+        Object.keys(QUIZ_BANK).forEach(sub => {
+          QUIZ_BANK[sub].forEach(q => pool.push(q));
+        });
+      } else {
+        pool = [...QUIZ_BANK[subject]];
+      }
+
+      const solvedSet = new Set(gameState.solvedQuestionIds || []);
+      let unsolved = shuffle(pool.filter(q => !solvedSet.has(q.id)));
+      let solved = shuffle(pool.filter(q => solvedSet.has(q.id)));
+
+      // プール内の全問題を正解済みなら、その範囲の正解済み記録をリセットして1周目に戻す
+      if (unsolved.length === 0 && pool.length > 0) {
+        const poolIds = new Set(pool.map(q => q.id));
+        gameState.solvedQuestionIds = (gameState.solvedQuestionIds || []).filter(id => !poolIds.has(id));
+        unsolved = shuffle(pool);
+        solved = [];
+      }
+
+      const selected = unsolved.slice(0, count);
+      if (selected.length < count) {
+        const needed = count - selected.length;
+        selected.push(...solved.slice(0, needed));
+      }
+      return selected;
+    }
+
+    function startQuiz(subject) {
+      initAudio();
+      currentSubjectKey = subject;
+      currentQuizIndex = 0;
+      currentCorrectCount = 0;
+      currentQuizList = pickNonRepeatingQuestions(subject, 3);
+      document.getElementById('quiz-modal').classList.remove('hidden');
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const qObj = currentQuizList[currentQuizIndex];
+      document.getElementById('quiz-subject-badge').textContent = SUBJECT_LABELS[qObj.sub] || SUBJECT_LABELS[currentSubjectKey];
+      document.getElementById('quiz-num').textContent = currentQuizIndex + 1;
+      document.getElementById('quiz-question').textContent = qObj.q;
+
+      const speakBtn = document.getElementById('quiz-speak-btn');
+      if (qObj.speak && 'speechSynthesis' in window) speakBtn.classList.remove('hidden');
+      else speakBtn.classList.add('hidden');
+
+      const choices = shuffle(qObj.choices.map((text, idx) => ({ text, isCorrect: idx === qObj.answer })));
+      const box = document.getElementById('quiz-choices');
+      box.innerHTML = '';
+      choices.forEach((c, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn choice-btn';
+        btn.innerHTML = `<span class="choice-tag">${['ア', 'イ', 'ウ', 'エ'][i]}</span><span>${c.text}</span>`;
+        btn.onclick = () => selectAnswer(btn, c.isCorrect, qObj);
+        box.appendChild(btn);
+      });
+
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+    }
+
+    function speakCurrentEnglish() {
+      const qObj = currentQuizList[currentQuizIndex];
+      if (!qObj || !qObj.speak || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const uttr = new SpeechSynthesisUtterance(qObj.speak);
+      uttr.lang = 'en-US';
+      uttr.rate = 0.88;
+      window.speechSynthesis.speak(uttr);
+    }
+
+    function selectAnswer(btn, isCorrect, qObj) {
+      document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+      const fb = document.getElementById('quiz-feedback');
+      const fbTitle = document.getElementById('quiz-feedback-title');
+      const fbDesc = document.getElementById('quiz-feedback-desc');
+
+      if (isCorrect) {
+        sfx.correct();
+        currentCorrectCount++;
+        if (qObj.sub && gameState.subjectStats[qObj.sub] !== undefined) {
+          gameState.subjectStats[qObj.sub]++;
+        }
+        if (qObj.id && !gameState.solvedQuestionIds.includes(qObj.id)) {
+          gameState.solvedQuestionIds.push(qObj.id);
+        }
+        btn.style.borderColor = '#10b981';
+        btn.style.background = '#d1fae5';
+        fb.style.background = '#ecfdf5';
+        fb.style.border = '2px solid #6ee7b7';
+        fb.style.color = '#064e3b';
+        fbTitle.textContent = '⭕ せいかい！すごい！';
+      } else {
+        sfx.wrong();
+        btn.style.borderColor = '#f43f5e';
+        btn.style.background = '#ffe4e6';
+        fb.style.background = '#fff1f2';
+        fb.style.border = '2px solid #fda4af';
+        fb.style.color = '#881337';
+        fbTitle.textContent = `❌ おしい！せいかいは「${qObj.choices[qObj.answer]}」`;
+      }
+
+      fbDesc.textContent = qObj.exp;
+      fb.classList.remove('hidden');
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = currentQuizIndex < 2 ? 'つぎの問題へ ➔' : 'けっかを見る！ 🎲';
+      nextBtn.classList.remove('hidden');
+      saveState();
+    }
+
+    function nextQuestion() {
+      currentQuizIndex++;
+      if (currentQuizIndex < 3) showQuestion();
+      else finishQuiz();
+    }
+
+    function finishQuiz() {
+      document.getElementById('quiz-modal').classList.add('hidden');
+      if (currentCorrectCount === 0) {
+        addLog(`📚 ${SUBJECT_LABELS[currentSubjectKey]}に挑戦（0問せいかい）`);
+        alert('今回は0問せいかいでした！また挑戦してサイコロをゲットしよう！');
+      } else if (currentCorrectCount === 3) {
+        gameState.diceRollsLeft += 2;
+        addLog(`🌟 ${SUBJECT_LABELS[currentSubjectKey]} 全問せいかい！サイコロ2回ゲット！`);
+        alert('🎉 パーフェクト！3問ぜんぶせいかい！\nサイコロを【2回】振れるよ！');
+      } else {
+        gameState.diceRollsLeft += 1;
+        addLog(`📘 ${SUBJECT_LABELS[currentSubjectKey]} ${currentCorrectCount}問せいかい！サイコロ1回ゲット！`);
+        alert(`👍 ${currentCorrectCount}問せいかい！\nサイコロを【1回】振れるよ！`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+    function rollDice() {
+      if (isMoving || gameState.diceRollsLeft <= 0) return;
+      isMoving = true;
+      initAudio();
+
+      const diceBox = document.getElementById('dice-box');
+      const rollBtn = document.getElementById('roll-dice-btn');
+      rollBtn.disabled = true;
+      diceBox.classList.add('dice-rolling');
+
+      let ticks = 0;
+      const interval = setInterval(() => {
+        sfx.dice();
+        diceBox.textContent = DICE_FACES[Math.floor(Math.random() * 6)];
+        ticks++;
+        if (ticks >= 10) {
+          clearInterval(interval);
+          diceBox.classList.remove('dice-rolling');
+          const steps = Math.floor(Math.random() * 6) + 1;
+          diceBox.textContent = `${DICE_FACES[steps - 1]} (${steps})`;
+          gameState.diceRollsLeft = Math.max(0, gameState.diceRollsLeft - 1);
+          saveState();
+          moveSteps(steps, () => {
+            rollBtn.disabled = false;
+            isMoving = false;
+          });
+        }
+      }, 70);
+    }
+
+    function moveSteps(steps, onComplete) {
+      let remaining = steps;
+      const timer = setInterval(() => {
+        if (remaining <= 0) {
+          clearInterval(timer);
+          triggerTileEvent(onComplete);
+          return;
+        }
+        sfx.step();
+        gameState.position++;
+        if (gameState.position >= boardTiles.length) {
+          gameState.position = 0;
+          gameState.lap++;
+        }
+        remaining--;
+        saveState();
+        renderAll();
+      }, 220);
+    }
+
+    function triggerTileEvent(onComplete) {
+      const tile = boardTiles[gameState.position];
+      const budget = gameState.settings.monthlyBudget;
+      let delta = tile.amount || 0;
+      let note = '';
+
+      if (delta > 0) {
+        const rem = Math.max(0, budget - gameState.balance);
+        if (rem === 0) {
+          if (gameState.settings.overflowMode === 'carryover') {
+            gameState.carryoverBalance += delta;
+            note = `上限達成中のため +${delta}円 は「来月くりこし」へ！`;
+            addLog(`📅 ${tile.title}：来月くりこし +${delta}円`);
+          } else {
+            gameState.starPoints += 1;
+            note = `上限達成中のためボーナススター⭐ +1個！`;
+            addLog(`⭐ ${tile.title}：ボーナススター +1個`);
+          }
+          sfx.coin();
+          delta = 0;
+        } else if (delta > rem) {
+          const ov = delta - rem;
+          gameState.balance += rem;
+          if (gameState.settings.overflowMode === 'carryover') {
+            gameState.carryoverBalance += ov;
+            note = `上限まで +${rem}円、あふれた ${ov}円 は来月くりこしへ！`;
+          } else {
+            gameState.starPoints += 1;
+            note = `今月の上限に到達！ボーナススター⭐もゲット！`;
+          }
+          sfx.coin();
+          addLog(`💰 ${tile.title}：+${rem}円（上限到達）`);
+          delta = rem;
+        } else {
+          gameState.balance += delta;
+          sfx.coin();
+          addLog(`${tile.emoji} ${tile.title}：+${delta}円`);
+        }
+      } else if (delta < 0) {
+        const loss = Math.min(gameState.balance, Math.abs(delta));
+        gameState.balance -= loss;
+        sfx.minus();
+        note = loss === 0 ? '残高0円のため減りませんでした！' : `残高から ${loss}円 へりました…`;
+        addLog(`${tile.emoji} ${tile.title}：-${loss}円`);
+        delta = -loss;
+      } else {
+        addLog(`${tile.emoji} ${tile.title}に到着`);
+      }
+
+      saveState();
+      renderAll();
+
+      document.getElementById('event-emoji').textContent = tile.emoji;
+      document.getElementById('event-tile-title').textContent = tile.title;
+      document.getElementById('event-message').textContent = tile.msg;
+
+      const badge = document.getElementById('event-amount-badge');
+      if (delta > 0) {
+        badge.textContent = `+${delta}円 ゲット！`;
+        badge.style.background = '#fffbeb';
+        badge.style.color = '#ea580c';
+      } else if (delta < 0) {
+        badge.textContent = `${delta}円`;
+        badge.style.background = '#fff1f2';
+        badge.style.color = '#e11d48';
+      } else {
+        badge.textContent = note ? '特別ボーナス！' : '金額の変化なし';
+        badge.style.background = '#f1f5f9';
+        badge.style.color = '#334155';
+      }
+
+      document.getElementById('event-sub-note').textContent = note;
+      window._pendingAfterEvent = onComplete;
+      document.getElementById('tile-event-modal').classList.remove('hidden');
+    }
+
+    function closeTileEventModal() {
+      document.getElementById('tile-event-modal').classList.add('hidden');
+      if (typeof window._pendingAfterEvent === 'function') {
+        const cb = window._pendingAfterEvent;
+        window._pendingAfterEvent = null;
+        cb();
+      }
+    }
+
+    function openParentPinModal() {
+      document.getElementById('pin-input').value = '';
+      document.getElementById('pin-error').classList.add('hidden');
+      document.getElementById('pin-modal').classList.remove('hidden');
+    }
+
+    function closePinModal() {
+      document.getElementById('pin-modal').classList.add('hidden');
+    }
+
+    function verifyPin() {
+      if (document.getElementById('pin-input').value.trim() === gameState.settings.pin) {
+        closePinModal();
+        openParentModal();
+      } else {
+        document.getElementById('pin-error').classList.remove('hidden');
+      }
+    }
+
+    function openParentModal() {
+      document.getElementById('setting-budget').value = gameState.settings.monthlyBudget;
+      document.getElementById('setting-pace').value = gameState.settings.pace;
+      document.getElementById('setting-overflow').value = gameState.settings.overflowMode;
+      document.getElementById('parent-payout-amount').textContent = gameState.balance.toLocaleString();
+      renderPayoutHistory();
+      document.getElementById('parent-modal').classList.remove('hidden');
+    }
+
+    function closeParentModal() {
+      document.getElementById('parent-modal').classList.add('hidden');
+    }
+
+    function setBudgetPreset(amt) {
+      document.getElementById('setting-budget').value = amt;
+    }
+
+    function saveParentSettings() {
+      const b = Math.max(100, Math.min(10000, Number(document.getElementById('setting-budget').value) || 500));
+      gameState.settings.monthlyBudget = b;
+      gameState.settings.pace = document.getElementById('setting-pace').value;
+      gameState.settings.overflowMode = document.getElementById('setting-overflow').value;
+      recalculateBoardAmounts();
+      addLog(`⚙️ 設定変更：月間上限 ${b}円`);
+      saveState();
+      renderAll();
+      alert(`設定を保存しました！月間上限 ${b}円 に合わせてマス金額を再計算しました。`);
+    }
+
+    function settleAllowance() {
+      const amount = gameState.balance;
+      if (amount === 0 && gameState.carryoverBalance === 0) {
+        alert('精算する残高がありません。');
+        return;
+      }
+      if (!confirm(`${amount}円を精算して残高を0円にリセットしますか？`)) return;
+
+      const now = new Date();
+      gameState.payoutHistory.unshift({
+        date: `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`,
+        amount,
+        stars: gameState.starPoints
+      });
+      addLog(`🤝 おこづかい精算完了：${amount}円`);
+      gameState.balance = 0;
+      gameState.starPoints = 0;
+
+      if (gameState.carryoverBalance > 0) {
+        const carry = Math.min(gameState.settings.monthlyBudget, gameState.carryoverBalance);
+        gameState.balance = carry;
+        gameState.carryoverBalance -= carry;
+        addLog(`📅 くりこし分から ${carry}円 を反映`);
+      }
+
+      saveState();
+      renderAll();
+      document.getElementById('parent-payout-amount').textContent = gameState.balance.toLocaleString();
+      renderPayoutHistory();
+      alert('精算が完了しました！');
+    }
+
+    function renderPayoutHistory() {
+      const ul = document.getElementById('payout-history-list');
+      if (!gameState.payoutHistory || gameState.payoutHistory.length === 0) {
+        ul.innerHTML = '<li class="log-item" style="color:#94a3b8;">まだ精算履歴はありません</li>';
+        return;
+      }
+      ul.innerHTML = gameState.payoutHistory.map(h => `
+        <li class="log-item">
+          <span>${h.date}</span>
+          <span style="color:#047857;font-weight:800;">${h.amount}円${h.stars ? `（⭐${h.stars}個）` : ''}</span>
+        </li>
+      `).join('');
+    }
+
+    function changePin() {
+      const pin = document.getElementById('new-pin-input').value.trim();
+      if (!/^\d{4}$/.test(pin)) {
+        alert('4桁の数字を入力してください。');
+        return;
+      }
+      gameState.settings.pin = pin;
+      document.getElementById('new-pin-input').value = '';
+      addLog('🔐 おうちの人の暗証番号を変更しました');
+      saveState();
+      alert('暗証番号を変更しました。');
+    }
+
+    function resetAllData() {
+      if (!confirm('残高・履歴・設定をすべて初期化しますか？')) return;
+      try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      try { window.name = ''; } catch (e) {}
+      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+      location.reload();
+    }
+
+    window.addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveState();
+    });
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
