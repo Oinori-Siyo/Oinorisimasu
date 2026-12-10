@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>小4 5教科！おこづかいすごろく（全500問・重複回避）</title>
+  <title>小4 5教科！おこづかいすごろく（全100問＋復習チャレンジ）</title>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
@@ -313,7 +313,7 @@
       <div style="display:flex;align-items:center;gap:8px;min-width:0;">
         <span style="font-size:24px;">🎲</span>
         <div style="min-width:0;">
-          <div class="header-title">小4 5教科！おこづかいすごろく（全500問）</div>
+          <div class="header-title">小4 5教科！おこづかいすごろく（全100問＋復習つき）</div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px;">
             <span id="save-month-badge" class="badge-month">----年--月分</span>
             <span id="save-status-text" class="badge-save">月内自動セーブ</span>
@@ -360,10 +360,26 @@
       </div>
     </section>
 
-    <!-- クイズ・サイコロ -->
+    <!-- あそびかた -->
+<section class="card card-slate">
+<details>
+<summary style="font-weight:800;font-size:15px;cursor:pointer;">🎲 あそびかた・おうちの人へ</summary>
+<div style="font-size:13px;line-height:1.9;margin-top:10px;">
+<p style="margin:0 0 8px;"><b>① 勉強しよう！</b><br>教科を選んで、クイズ3問に挑戦します。</p>
+<p style="margin:0 0 8px;"><b>② サイコロを振ろう！</b><br>正解数に応じてサイコロがもらえます。1〜2問正解＝1回、3問ぜんぶ正解＝2回。0問のときは残念、サイコロはなしです。</p>
+<p style="margin:0 0 8px;"><b>③ すごろくを進めてお小遣いを貯めよう！</b><br>マスに止まるたびにお小遣いが増えたり減ったりします。給料日マスや、20マス1周のゴールボーナスもあります。何周も回って貯めよう！</p>
+<p style="margin:0 0 8px;"><b>④ お給料日にもらおう！</b><br>貯まったお小遣いは、月に1回のお給料日に、おうちの人が「おうちの人」メニューの「精算」で渡してくれます。</p>
+<p style="margin:0 0 8px;">📖 <b>問題について</b>：問題は5教科・各20問（合計100問）です。解いた問題は後まわりになり、同じ問題が「復習チャレンジ」としてもう一度出てくることもあります。繰り返し解いて覚えよう！</p>
+<p style="margin:0 0 8px;">💰 <b>上限について</b>：お小遣いには月の上限があります（初期設定500円、おうちの人が変更できます）。上限に達したあとは、ボーナススターがもらえるか、来月へくりこしになります（おうちの人が設定できます）。</p>
+<p style="margin:0 0 8px;">🗓️ <b>月が変わると</b>、新しい月のすごろくがスタートします（残高やマスの位置はリセットされ、くりこし分は新しい月に引き継がれます）。</p>
+<p style="margin:0;">🔒 <b>おうちの人へ</b>：右上の「おうちの人」ボタンから、上限額・達成ペース・PINの変更と、お小遣いの精算ができます。使いはじめる前に、必ずPINを初期設定（1234）から変更してください。</p>
+</div>
+</details>
+</section>
+<!-- クイズ・サイコロ -->
     <section class="action-box">
       <div id="study-select-view">
-        <div style="font-weight:800;font-size:15px;margin-bottom:10px;">📚 教科を選んでクイズ（3問）に挑戦！（各100問・正解済みを優先回避）</div>
+        <div style="font-weight:800;font-size:15px;margin-bottom:10px;">📚 教科を選んでクイズ（3問）に挑戦！（各教科20問＋復習チャレンジつき）</div>
         <div class="subject-grid">
           <button onclick="startQuiz('kokugo')" class="btn sub-btn sub-kokugo">📖 国語</button>
           <button onclick="startQuiz('sansu')" class="btn sub-btn sub-sansu">📐 算数</button>
@@ -395,7 +411,7 @@
 
     <!-- 5教科 正解数・習熟度 -->
     <section class="card card-sky">
-      <div style="font-weight:800;font-size:13px;color:#0c4a6e;margin-bottom:8px;">📊 今月の5教科せいかい数（各100問中）</div>
+      <div style="font-weight:800;font-size:13px;color:#0c4a6e;margin-bottom:8px;">📊 今月の5教科せいかい数（各100チャレンジ中）</div>
       <div class="stats-5">
         <div class="stat-cell" style="background:#fff1f2;border:1px solid #fecdd3;">
           <div style="font-size:11px;font-weight:800;color:#be123c;">📖 国語</div>
@@ -471,6 +487,7 @@
       <div style="font-size:30px;margin-bottom:6px;">🔒</div>
       <div style="font-weight:800;font-size:16px;margin-bottom:4px;">おうちの人専用メニュー</div>
       <div style="font-size:12px;color:#64748b;margin-bottom:12px;">4桁の暗証番号を入力（初期：<b>1234</b>）</div>
+<div style="font-size:12px;font-weight:800;color:#e11d48;background:#fff1f2;border-radius:8px;padding:6px 8px;margin-bottom:12px;">⚠️ おうちの人へ：使いはじめる前に、必ずPINを初期設定（1234）から変更してください。変更は、このメニューを開いた先の「PIN変更」からできます。</div>
       <input id="pin-input" type="password" maxlength="4" inputmode="numeric" placeholder="••••" class="input-box" style="text-align:center;font-size:22px;letter-spacing:8px;" />
       <div id="pin-error" class="hidden" style="font-size:12px;font-weight:800;color:#e11d48;margin-bottom:8px;">暗証番号がちがいます</div>
       <div style="display:flex;gap:8px;">
